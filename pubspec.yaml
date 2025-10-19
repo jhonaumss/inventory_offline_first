@@ -1,0 +1,40 @@
+name: inventory_onffline_first
+description: "A new Flutter project."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.9.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  bloc: ^8.1.0
+  flutter_bloc: ^8.1.1
+  equatable: ^2.0.7
+  uuid: ^4.4.0
+  isar: ^3.1.0+1
+  isar_flutter_libs: ^3.1.0+1
+  connectivity_plus: ^7.0.0
+  freezed_annotation: ^2.1.1
+  json_annotation: ^4.9.0
+  intl: ^0.20.2
+  supabase_flutter: ^2.10.3
+  path_provider: ^2.1.5
+  flutter_secure_storage: ^9.2.4
+  logger: ^2.6.2
+  dio: ^5.9.0
+  pdf: ^3.11.3
+  printing: ^5.14.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  build_runner: ^2.4.5
+  freezed: ^2.3.3
+  json_serializable: ^6.6.0
+  isar_generator: ^3.1.0+1
+  
+flutter:
+  uses-material-design: true

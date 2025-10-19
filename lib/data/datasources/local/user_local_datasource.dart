@@ -1,0 +1,106 @@
+import 'package:inventory_onffline_first/data/datasources/local/isar_service.dart';
+import 'package:inventory_onffline_first/data/models/user_model.dart';
+import 'package:isar/isar.dart';
+
+class UserLocalDataSource {
+  final IsarService _isarService;
+
+  UserLocalDataSource(this._isarService);
+
+  /// Trae todos los usuarios almacenados
+  Future<List<UserModel>> getAllUsers() async {
+    return await _isarService.isar.userModels.where().findAll();
+  }
+
+  /// Guarda o actualiza un usuario
+  Future<void> saveUser(UserModel user) async {
+    await _isarService.isar.writeTxn(() async {
+      await _isarService.isar.userModels.put(user);
+    });
+  }
+
+  Future<UserModel?> getUserByEmail(String email) async {
+    return await _isarService.isar.userModels
+        .filter()
+        .emailEqualTo(email)
+        .findFirst();
+  }
+
+  Future<void> deleteUserByUserId(String userId) async {
+    final user = await _isarService.isar.userModels
+        .filter()
+        .idEqualTo(int.parse(userId))
+        .findFirst();
+    if (user != null) {
+      await _isarService.isar.writeTxn(() async {
+        await _isarService.isar.userModels.delete(user.id);
+      });
+    }
+  }
+
+  /// Login local: guarda usuario como "actual"
+  Future<void> login(UserModel user) async {
+    // Limpiar usuarios previos (opcional si quieres solo 1 sesión local)
+    await _isarService.isar.writeTxn(() async {
+      //await _isarService.isar.userModels.clear();
+      user.isLoggedIn = true;
+      await _isarService.isar.userModels.put(user);
+    });
+  }
+
+  /// Logout local: elimina usuario actual
+  Future<void> logout() async {
+    await _isarService.isar.writeTxn(() async {
+      // final users = await _isarService.isar.userModels.where().findAll();
+      // for (var user in users) {
+      //   if (user.role != 'admin') {
+      //     await _isarService.isar.userModels.delete(user.id);
+      //   }
+      // }
+      final currentUser = await _isarService.isar.userModels
+          .filter()
+          .isLoggedInEqualTo(true)
+          .findFirst();
+      if (currentUser != null) {
+        currentUser.isLoggedIn = false;
+        await _isarService.isar.userModels.put(currentUser);
+      }
+    });
+  }
+
+  /// Retorna el usuario actualmente logueado
+  Future<UserModel?> currentUser() async {
+    return await _isarService.isar.userModels
+        .filter()
+        .isLoggedInEqualTo(true)
+        .findFirst();
+  }
+
+  // ==========================
+  // Métodos de usuario semilla
+  // ==========================
+
+  /// Verifica si existe un usuario con el email dado
+  Future<bool> userExists(String email) async {
+    final user = await getUserByEmail(email);
+    return user != null;
+  }
+
+  /// Crea un usuario semilla
+  Future<void> addUserSeed({
+    required String email,
+    required String password,
+    required String username,
+    required String role,
+  }) async {
+    final user = UserModel()
+      ..email = email
+      ..password =
+          password // ideal: hashear en producción
+      ..username = username
+      ..role = role
+      ..isLoggedIn = false;
+    //print(user);
+    await saveUser(user);
+  }
+}
