@@ -6,7 +6,7 @@ class UpdateProduct {
 
   UpdateProduct(this.repository);
 
-  Future<void> call(ProductEntity product) async {
-    await repository.updateProduct(product);
+  Future<void> call(ProductEntity product, bool? useWrite) async {
+    await repository.updateProduct(product, useWrite);
   }
 }

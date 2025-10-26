@@ -6,7 +6,15 @@ class GetProducts {
 
   GetProducts(this.repository);
 
-  Future<List<ProductEntity>> call() async {
-    return await repository.getProducts();
+  Future<List<ProductEntity>> call({
+    bool sync = false,
+    int? storeId,
+    int? warehouseId,
+  }) async {
+    return repository.getProducts(
+      sync: sync,
+      storeId: storeId,
+      warehouseId: warehouseId,
+    );
   }
 }

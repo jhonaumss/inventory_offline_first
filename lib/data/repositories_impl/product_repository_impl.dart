@@ -11,15 +11,23 @@ class ProductRepositoryImpl implements ProductRepository {
   ProductRepositoryImpl({required this.local, required this.remote});
 
   @override
-  Future<List<ProductEntity>> getProducts({bool sync = false}) async {
+  Future<List<ProductEntity>> getProducts({
+    bool sync = false,
+    int? storeId,
+    int? warehouseId,
+  }) async {
     // if (sync) {
     //   final remoteProducts = await remote.fetchAll();
     //   for (var p in remoteProducts) {
     //     await local.save(p);
     //   }
     // }
-    final localList = await local.getAll();
-    return localList.map((e) => e.toEntity()).toList();
+    final localProducts = await local.getProductsFiltered(
+      storeId: storeId,
+      warehouseId: warehouseId,
+    );
+
+    return localProducts.map((m) => m.toEntity()).toList();
   }
 
   @override
@@ -30,9 +38,13 @@ class ProductRepositoryImpl implements ProductRepository {
   }
 
   @override
-  Future<void> updateProduct(ProductEntity product) async {
+  Future<void> updateProduct(ProductEntity product, bool? useWrite) async {
     final model = ProductModel.fromEntity(product);
-    await local.save(model);
+    if (useWrite!) {
+      await local.save(model);
+    } else {
+      await local.saveWhitoutWrite(model);
+    }
   }
 
   @override

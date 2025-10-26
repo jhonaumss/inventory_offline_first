@@ -1,5 +1,9 @@
+import 'package:inventory_onffline_first/data/models/cart_item_model.dart';
 import 'package:inventory_onffline_first/data/models/product_model.dart';
+import 'package:inventory_onffline_first/data/models/sale_model.dart';
 import 'package:inventory_onffline_first/data/models/store_model.dart';
+import 'package:inventory_onffline_first/data/models/sync_queue_model.dart';
+import 'package:inventory_onffline_first/data/models/transfer_model.dart';
 import 'package:inventory_onffline_first/data/models/user_model.dart';
 import 'package:inventory_onffline_first/data/models/warehouse_model.dart';
 import 'package:isar/isar.dart';
@@ -20,6 +24,10 @@ class IsarService {
           WarehouseModelSchema,
           StoreModelSchema,
           ProductModelSchema,
+          TransferModelSchema,
+          SyncQueueModelSchema,
+          SaleModelSchema,
+          CartItemModelSchema,
           // Agregar aquí cada nuevo modelo registrado
         ],
         directory: dir.path,

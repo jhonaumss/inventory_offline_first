@@ -1,8 +1,10 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'dart:async';
 import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:inventory_onffline_first/domain/entities/product_entity.dart';
-import 'package:inventory_onffline_first/domain/usecases/product/create_product.dart';
+import 'package:inventory_onffline_first/domain/entities/user.dart';
 import 'package:inventory_onffline_first/domain/usecases/product/get_products.dart';
+import 'package:inventory_onffline_first/domain/usecases/product/create_product.dart';
 import 'package:inventory_onffline_first/domain/usecases/product/update_product.dart';
 import 'package:inventory_onffline_first/domain/usecases/product/delete_product.dart';
 
@@ -21,40 +23,81 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     required this.updateProduct,
     required this.deleteProduct,
   }) : super(ProductInitial()) {
-    on<LoadProducts>(_onLoad);
-    on<AddProductEvent>(_onAdd);
-    on<UpdateProductEvent>(_onUpdate);
-    on<DeleteProductEvent>(_onDelete);
+    // 🔹 Registrar los handlers de eventos
+    on<LoadProductsEvent>(_onLoadProducts);
+    on<AddProductEvent>(_onAddProduct);
+    on<UpdateProductEvent>(_onUpdateProduct);
+    on<DeleteProductEvent>(_onDeleteProduct);
+    on<ClearProductsEvent>(_onClearProducts);
   }
 
-  Future<void> _onLoad(LoadProducts event, Emitter<ProductState> emit) async {
+  /// Carga productos según el rol del usuario autenticado
+  Future<void> _onLoadProducts(
+    LoadProductsEvent event,
+    Emitter<ProductState> emit,
+  ) async {
     emit(ProductLoading());
     try {
-      final products = await getProducts();
+      final storeId = event.storeId;
+      final warehouseId = event.warehouseId;
+
+      final products = await getProducts.call(
+        storeId: storeId,
+        warehouseId: warehouseId,
+      );
+
       emit(ProductLoaded(products));
     } catch (e) {
-      emit(ProductError(e.toString()));
+      emit(ProductError('Error al cargar productos: $e'));
     }
   }
 
-  Future<void> _onAdd(AddProductEvent event, Emitter<ProductState> emit) async {
-    await addProduct(event.product);
-    add(LoadProducts());
+  /// Agregar producto
+  Future<void> _onAddProduct(
+    AddProductEvent event,
+    Emitter<ProductState> emit,
+  ) async {
+    try {
+      await addProduct.call(event.product);
+      add(LoadProductsEvent());
+    } catch (e) {
+      emit(ProductError('Error al agregar producto: $e'));
+    }
   }
 
-  Future<void> _onUpdate(
+  /// Actualizar producto
+  Future<void> _onUpdateProduct(
     UpdateProductEvent event,
     Emitter<ProductState> emit,
   ) async {
-    await updateProduct(event.product);
-    add(LoadProducts());
+    try {
+      await updateProduct.call(event.product, true);
+      add(LoadProductsEvent());
+    } catch (e) {
+      emit(ProductError('Error al actualizar producto: $e'));
+    }
   }
 
-  Future<void> _onDelete(
+  /// Eliminar producto
+  Future<void> _onDeleteProduct(
     DeleteProductEvent event,
     Emitter<ProductState> emit,
   ) async {
-    await deleteProduct(event.id);
-    add(LoadProducts());
+    try {
+      await deleteProduct.call(event.id);
+      add(LoadProductsEvent());
+    } catch (e) {
+      emit(ProductError('Error al eliminar producto: $e'));
+    }
+  }
+
+  /// Limpiar productos (al cerrar sesión)
+  void _onClearProducts(ClearProductsEvent event, Emitter<ProductState> emit) {
+    emit(ProductInitial());
+  }
+
+  @override
+  Future<void> close() {
+    return super.close();
   }
 }

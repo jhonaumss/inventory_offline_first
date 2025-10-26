@@ -51,11 +51,13 @@ class UserRepositoryImpl implements UserRepository {
     // }
     // return null; //version
     // 1️⃣ Intentar login local
-    final localUser = await localDataSource.getUserByEmail(email);
-    if (localUser != null && localUser.password == password) {
-      await localDataSource.login(localUser);
-      return localUser.toEntity(); // login exitoso offline
-    }
+    // final localUser = await localDataSource.getUserByEmail(email);
+    // if (localUser != null && localUser.password == password) {
+    //   await localDataSource.login(localUser);
+    //   return localUser.toEntity(); // login exitoso offline
+    // }
+    final user = await localDataSource.login(email, password);
+    return user?.toEntity();
 
     // 2️⃣ Si no existe local, intentar login remoto
     // final remoteUser = await remoteDataSource.login(email, password);
@@ -65,7 +67,7 @@ class UserRepositoryImpl implements UserRepository {
     //   return remoteUser.toEntity();
     // }
     // 3️⃣ No encontrado
-    return null;
+    //return null;
   }
 
   @override
@@ -77,8 +79,8 @@ class UserRepositoryImpl implements UserRepository {
   /// Retorna el usuario actualmente logueado localmente
   @override
   Future<UserEntity?> getCurrentUser() async {
-    final localUser = await localDataSource.currentUser();
-    return localUser?.toEntity();
+    final user = await localDataSource.currentUser();
+    return user?.toEntity();
   }
 
   /// Logout: remoto + limpiar local

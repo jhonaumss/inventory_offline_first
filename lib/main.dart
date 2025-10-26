@@ -1,28 +1,44 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:inventory_onffline_first/data/datasources/local/cart_local_datasource.dart';
 import 'package:inventory_onffline_first/data/datasources/local/isar_service.dart';
 import 'package:inventory_onffline_first/data/datasources/local/product_local_datasource.dart';
+import 'package:inventory_onffline_first/data/datasources/local/sale_local_datasource.dart';
 import 'package:inventory_onffline_first/data/datasources/local/store_local_datasoure.dart';
+import 'package:inventory_onffline_first/data/datasources/local/transfer_local_datasource.dart';
 import 'package:inventory_onffline_first/data/datasources/local/user_local_datasource.dart';
 import 'package:inventory_onffline_first/data/datasources/local/warehouse_local_datasource.dart';
 import 'package:inventory_onffline_first/data/datasources/remote/product_remote_datasource.dart';
 import 'package:inventory_onffline_first/data/datasources/remote/user_remote_data_source.dart';
+import 'package:inventory_onffline_first/data/repositories_impl/cart_repository_impl.dart';
+import 'package:inventory_onffline_first/data/repositories_impl/inventory_repository_impl.dart';
 import 'package:inventory_onffline_first/data/repositories_impl/product_repository_impl.dart';
+import 'package:inventory_onffline_first/data/repositories_impl/sale_repository_impl.dart';
 import 'package:inventory_onffline_first/data/repositories_impl/user_repository_impl.dart';
 import 'package:inventory_onffline_first/data/repositories_impl/warehouse_repository_impl.dart';
 import 'package:inventory_onffline_first/data/repositories_impl/store_repository_impl.dart';
+import 'package:inventory_onffline_first/domain/usecases/cart/add_to_cart.dart';
+import 'package:inventory_onffline_first/domain/usecases/cart/checkout_cart.dart';
+import 'package:inventory_onffline_first/domain/usecases/cart/get_cart_items.dart';
+import 'package:inventory_onffline_first/domain/usecases/cart/get_cart_total.dart';
+import 'package:inventory_onffline_first/domain/usecases/cart/remove_from_cart.dart';
+import 'package:inventory_onffline_first/domain/usecases/cart/update_cart_quantity.dart';
 import 'package:inventory_onffline_first/domain/usecases/product/create_product.dart';
 import 'package:inventory_onffline_first/domain/usecases/product/delete_product.dart';
 import 'package:inventory_onffline_first/domain/usecases/product/get_products.dart';
 import 'package:inventory_onffline_first/domain/usecases/product/update_product.dart';
+import 'package:inventory_onffline_first/domain/usecases/sale/create_sale.dart';
+import 'package:inventory_onffline_first/domain/usecases/sale/get_sales.dart';
 import 'package:inventory_onffline_first/domain/usecases/store/create_store.dart';
+import 'package:inventory_onffline_first/domain/usecases/auth/login_user.dart';
+import 'package:inventory_onffline_first/domain/usecases/auth/logout_user.dart';
+import 'package:inventory_onffline_first/domain/usecases/auth/get_current_user.dart';
+import 'package:inventory_onffline_first/domain/usecases/transfer/create_transfer.dart';
+import 'package:inventory_onffline_first/domain/usecases/transfer/get_transfers.dart';
+import 'package:inventory_onffline_first/domain/usecases/user/update_user.dart';
 import 'package:inventory_onffline_first/domain/usecases/user/add_user.dart';
 import 'package:inventory_onffline_first/domain/usecases/user/delete_user.dart';
-import 'package:inventory_onffline_first/domain/usecases/user/get_current_user.dart';
 import 'package:inventory_onffline_first/domain/usecases/user/get_users_.dart';
-import 'package:inventory_onffline_first/domain/usecases/user/login_user.dart';
-import 'package:inventory_onffline_first/domain/usecases/user/logout_user.dart';
-import 'package:inventory_onffline_first/domain/usecases/user/update_user.dart';
 import 'package:inventory_onffline_first/domain/usecases/warehouse/create_warehouse.dart';
 import 'package:inventory_onffline_first/domain/usecases/warehouse/get_warehouses.dart';
 import 'package:inventory_onffline_first/domain/usecases/warehouse/update_warehouse.dart';
@@ -33,7 +49,10 @@ import 'package:inventory_onffline_first/domain/usecases/store/delete_store.dart
 import 'package:inventory_onffline_first/features/bloc/auth/auth_bloc.dart';
 import 'package:inventory_onffline_first/features/bloc/auth/auth_event.dart';
 import 'package:inventory_onffline_first/features/bloc/auth/auth_state.dart';
+import 'package:inventory_onffline_first/features/bloc/cart/cart_bloc.dart';
 import 'package:inventory_onffline_first/features/bloc/product/product_bloc.dart';
+import 'package:inventory_onffline_first/features/bloc/sale/sale_bloc.dart';
+import 'package:inventory_onffline_first/features/bloc/transfer/transfer_bloc.dart';
 import 'package:inventory_onffline_first/features/bloc/user/user_bloc.dart';
 import 'package:inventory_onffline_first/features/bloc/warehouse/warehouse_bloc.dart';
 import 'package:inventory_onffline_first/features/bloc/store/store_bloc.dart';
@@ -53,6 +72,9 @@ class AppDependencies {
   final WarehouseRepositoryImpl warehouseRepository;
   final StoreRepositoryImpl storeRepository;
   final ProductRepositoryImpl productRepository;
+  final InventoryRepositoryImpl inventoryRepository;
+  final SaleRepositoryImpl saleRepository;
+  final CartRepositoryImpl cartRepository;
 
   AppDependencies({
     required this.isarService,
@@ -60,6 +82,9 @@ class AppDependencies {
     required this.warehouseRepository,
     required this.storeRepository,
     required this.productRepository,
+    required this.inventoryRepository,
+    required this.saleRepository,
+    required this.cartRepository,
   });
 }
 
@@ -81,17 +106,6 @@ Future<AppDependencies> _initDependencies() async {
     localDataSource: userLocalDS,
     remoteDataSource: userRemoteDS,
   );
-
-  final seedUserExists = await userLocalDS.userExists('admin@local.com');
-  if (!seedUserExists) {
-    await userLocalDS.addUserSeed(
-      email: 'admin@local.com',
-      password: 'admin123',
-      username: 'Usuario Semilla',
-      role: 'admin',
-    );
-  }
-
   // 🔹 Almacenes
   final warehouseLocalDS = WarehouseLocalDataSource(isarService);
   final warehouseRepository = WarehouseRepositoryImpl(warehouseLocalDS);
@@ -107,12 +121,37 @@ Future<AppDependencies> _initDependencies() async {
     remote: productRemoteDS,
   );
 
+  final tranferLocalDS = TransferLocalDataSource(isarService);
+  final inventoryRepository = InventoryRepositoryImpl(local: tranferLocalDS);
+
+  final saleLocalDS = SaleLocalDataSource(isarService);
+  final saleRepository = SaleRepositoryImpl(saleLocalDS);
+
+  final cartLocalDS = CartLocalDataSource(
+    isarService: isarService,
+    productRepository: productRepository,
+  );
+  final cartRepository = CartRepositoryImpl(local: cartLocalDS);
+
+  final seedUserExists = await userLocalDS.userExists('admin@local.com');
+  if (!seedUserExists) {
+    await userLocalDS.addUserSeed(
+      email: 'admin@local.com',
+      password: 'admin123',
+      username: 'Usuario Semilla',
+      role: 'administrador',
+    );
+  }
+
   return AppDependencies(
     isarService: isarService,
     userRepository: userRepository,
     warehouseRepository: warehouseRepository,
     storeRepository: storeRepository,
     productRepository: productRepository,
+    inventoryRepository: inventoryRepository,
+    saleRepository: saleRepository,
+    cartRepository: cartRepository,
   );
 }
 
@@ -150,12 +189,28 @@ class DecorInventoryApp extends StatelessWidget {
     final updateProduct = UpdateProduct(dependencies.productRepository);
     final deleteProduct = DeleteProduct(dependencies.productRepository);
 
+    final getTransfers = GetTransfers(dependencies.inventoryRepository);
+    final createTransfer = CreateTransfer(dependencies.inventoryRepository);
+
+    final createSale = CreateSale(dependencies.saleRepository);
+    final getSales = GetSales(dependencies.saleRepository);
+    
+    final getCartItems = GetCartItems(dependencies.cartRepository);
+    final addToCart = AddToCart(dependencies.cartRepository);
+    final updateCartQuantity = UpdateCartQuantity(dependencies.cartRepository);
+    final removeFromCart = RemoveFromCart(dependencies.cartRepository);
+    final getCartTotal = GetCartTotal(dependencies.cartRepository);
+    final checkoutCart = CheckoutCart(dependencies.cartRepository);
+
     return MultiRepositoryProvider(
       providers: [
         RepositoryProvider.value(value: dependencies.userRepository),
         RepositoryProvider.value(value: dependencies.warehouseRepository),
         RepositoryProvider.value(value: dependencies.storeRepository),
         RepositoryProvider.value(value: dependencies.productRepository),
+        RepositoryProvider.value(value: dependencies.inventoryRepository),
+        RepositoryProvider.value(value: dependencies.saleRepository),
+        RepositoryProvider.value(value: dependencies.cartRepository),
       ],
       child: MultiBlocProvider(
         providers: [
@@ -196,7 +251,29 @@ class DecorInventoryApp extends StatelessWidget {
               addProduct: addProduct,
               updateProduct: updateProduct,
               deleteProduct: deleteProduct,
-            )..add(LoadProducts()),
+            ),
+          ),
+          BlocProvider(
+            create: (_) => TransferBloc(
+              createTransfer: createTransfer,
+              getTransfers: getTransfers,
+            ),
+          ),
+          BlocProvider(
+            create: (_) => SaleBloc(
+              createSale: createSale,
+              getSales: getSales,
+            ),
+          ),
+          BlocProvider(
+            create: (_) => CartBloc(
+              getCartItems: getCartItems,
+              addToCart: addToCart,
+              updateCartQuantity: updateCartQuantity,
+              removeFromCart: removeFromCart,
+              getCartTotal: getCartTotal,
+              checkoutCart: checkoutCart,
+            ),
           ),
         ],
         child: MaterialApp(

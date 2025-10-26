@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:inventory_onffline_first/domain/entities/product_entity.dart';
@@ -99,13 +100,19 @@ class _ProductFormPageState extends State<ProductFormPage> {
               if (imageCtrl.text.isNotEmpty)
                 ClipRRect(
                   borderRadius: BorderRadius.circular(8),
-                  child: Image.network(
-                    imageCtrl.text,
-                    width: double.infinity,
-                    height: 180,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => const Icon(Icons.image_not_supported),
-                  ),
+                  child: 
+                  imageCtrl.text.isNotEmpty
+                                ? CachedNetworkImage(
+                                    imageUrl: imageCtrl.text,
+                                    placeholder: (_, __) =>
+                                        const CircularProgressIndicator(),
+                                    errorWidget: (_, __, ___) =>
+                                        const Icon(Icons.image_not_supported),
+                                    width: double.infinity,
+                                    height: 180,
+                                    fit: BoxFit.cover,
+                                  )
+                                : const Icon(Icons.image_not_supported, size: 40),
                 ),
               const SizedBox(height: 24),
               const Text(

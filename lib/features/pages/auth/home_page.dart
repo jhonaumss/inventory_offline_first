@@ -5,6 +5,7 @@ import 'package:inventory_onffline_first/features/bloc/auth/auth_bloc.dart';
 import 'package:inventory_onffline_first/features/bloc/auth/auth_event.dart';
 import 'package:inventory_onffline_first/features/navigation/sidebar.dart';
 import 'package:inventory_onffline_first/features/pages/product/product_list_page.dart';
+import 'package:inventory_onffline_first/features/pages/sales/sales_list_page.dart';
 import 'package:inventory_onffline_first/features/pages/store/store_list_page.dart';
 import 'package:inventory_onffline_first/features/pages/user/user_list_page.dart';
 import 'package:inventory_onffline_first/features/pages/warehouse/warehouse_list_page.dart';
@@ -35,7 +36,7 @@ class _HomePageState extends State<HomePage> {
       case 'sales':
         return const Center(child: Text('Registro de ventas'));
       case 'sales_reports':
-        return const Center(child: Text('Reportes de ventas'));
+        return const SaleListPage();
       default:
         return const Center(child: Text('Bienvenido al Dashboard'));
     }

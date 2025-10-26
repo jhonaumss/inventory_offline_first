@@ -25,8 +25,8 @@ class WarehouseModel {
       ..id = entity.id ?? Isar.autoIncrement
       ..name = entity.name
       ..location = entity.location
-      ..phone = entity.phone
-      ..createdAt = entity.createdAt;
+      ..phone = entity.phone!
+      ..createdAt = entity.createdAt!;
     return model;
   }
 }

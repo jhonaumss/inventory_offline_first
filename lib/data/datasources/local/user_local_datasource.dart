@@ -39,28 +39,40 @@ class UserLocalDataSource {
   }
 
   /// Login local: guarda usuario como "actual"
-  Future<void> login(UserModel user) async {
-    // Limpiar usuarios previos (opcional si quieres solo 1 sesión local)
+  Future<UserModel?> login(String email, String password) async {
+    final existingUser = await _isarService.isar.userModels
+        .filter()
+        .emailEqualTo(email)
+        .passwordEqualTo(password)
+        .findFirst();
+
+    if (existingUser == null) return null;
+
     await _isarService.isar.writeTxn(() async {
-      //await _isarService.isar.userModels.clear();
-      user.isLoggedIn = true;
-      await _isarService.isar.userModels.put(user);
+      // Deslogear a todos los demás
+      final allUsers = await _isarService.isar.userModels.where().findAll();
+      for (final u in allUsers) {
+        u.isLoggedIn = false;
+        await _isarService.isar.userModels.put(u);
+      }
+
+      // Marcar al usuario autenticado
+      existingUser.isLoggedIn = true;
+      await _isarService.isar.userModels.put(existingUser);
     });
+    print("login datasource");
+    print(existingUser.isLoggedIn);
+    return existingUser;
   }
 
   /// Logout local: elimina usuario actual
   Future<void> logout() async {
     await _isarService.isar.writeTxn(() async {
-      // final users = await _isarService.isar.userModels.where().findAll();
-      // for (var user in users) {
-      //   if (user.role != 'admin') {
-      //     await _isarService.isar.userModels.delete(user.id);
-      //   }
-      // }
       final currentUser = await _isarService.isar.userModels
           .filter()
           .isLoggedInEqualTo(true)
           .findFirst();
+
       if (currentUser != null) {
         currentUser.isLoggedIn = false;
         await _isarService.isar.userModels.put(currentUser);
