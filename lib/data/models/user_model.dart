@@ -30,7 +30,7 @@ class UserModel {
       ..email = user.email
       ..username = user.username
       ..role = user.role
-      ..password = user.password ?? ''
+      ..password = user.password
       ..storeId = user.storeId
       ..warehouseId = user.warehouseId
       ..isLoggedIn = false;

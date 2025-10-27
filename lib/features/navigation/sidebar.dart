@@ -15,7 +15,6 @@ class Sidebar extends StatelessWidget {
   Widget build(BuildContext context) {
     final isAdmin = currentUser.role == 'administrador';
     final isManager = currentUser.role == 'gerente';
-    final isSeller = currentUser.role == 'vendedor';
 
     return Drawer(
       backgroundColor: Colors.grey[50],

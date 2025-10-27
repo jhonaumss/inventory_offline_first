@@ -18,15 +18,7 @@ subprojects {
 subprojects {
     project.evaluationDependsOn(":app")
 }
-subprojects {
-    plugins.withId("com.android.library") {
-        extensions.findByType<com.android.build.gradle.LibraryExtension>()?.let { libExt ->
-            if (libExt.namespace.isNullOrEmpty()) {
-                libExt.namespace = "dev.isar.isar_flutter_libs"
-            }
-        }
-    }
-}
+
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
