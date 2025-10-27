@@ -1,5 +1,6 @@
 import 'package:inventory_onffline_first/data/datasources/local/isar_service.dart';
 import 'package:inventory_onffline_first/data/models/user_model.dart';
+import 'package:inventory_onffline_first/domain/entities/user.dart';
 import 'package:isar/isar.dart';
 
 class UserLocalDataSource {
@@ -60,8 +61,6 @@ class UserLocalDataSource {
       existingUser.isLoggedIn = true;
       await _isarService.isar.userModels.put(existingUser);
     });
-    print("login datasource");
-    print(existingUser.isLoggedIn);
     return existingUser;
   }
 
@@ -88,6 +87,15 @@ class UserLocalDataSource {
         .findFirst();
   }
 
+  Future<void> replaceAll(List<UserEntity> users) async {
+  await _isarService.isar.writeTxn(() async {
+    await _isarService.isar.userModels.clear();
+    final models = users.map((e) => UserModel.fromEntity(e)).toList();
+    await _isarService.isar.userModels.putAll(models);
+  });
+}
+
+
   // ==========================
   // Métodos de usuario semilla
   // ==========================
@@ -108,11 +116,10 @@ class UserLocalDataSource {
     final user = UserModel()
       ..email = email
       ..password =
-          password // ideal: hashear en producción
+          password
       ..username = username
       ..role = role
       ..isLoggedIn = false;
-    //print(user);
     await saveUser(user);
   }
 }

@@ -12,6 +12,7 @@ import 'package:inventory_onffline_first/features/bloc/warehouse/warehouse_bloc.
 import 'package:inventory_onffline_first/features/bloc/cart/cart_bloc.dart';
 import 'package:inventory_onffline_first/features/pages/cart/cart_page.dart';
 import 'package:inventory_onffline_first/features/pages/product/product_form_page.dart';
+import 'package:inventory_onffline_first/features/pages/transfer/transfer_page.dart';
 import 'package:inventory_onffline_first/features/widgets/confirmation_dialog.dart';
 
 class ProductListPage extends StatefulWidget {
@@ -71,7 +72,7 @@ class _ProductListPageState extends State<ProductListPage> {
     currentUser = authState is AuthAuthenticated ? authState.user : null;
     final role = currentUser?.role.toLowerCase();
     final canManageProduct = role == 'administrador' || role == 'gerente';
-    //final isSeller = role == 'vendedor';
+    final isSeller = role == 'vendedor';
 
     return Scaffold(
       appBar: AppBar(
@@ -84,40 +85,44 @@ class _ProductListPageState extends State<ProductListPage> {
                 count = state.items.fold(0, (sum, e) => sum + e.quantity);
               }
 
-              return Stack(
-                alignment: Alignment.center,
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.shopping_cart_outlined),
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const CartPage()),
-                      );
-                    },
-                  ),
-                  if (count > 0)
-                    Positioned(
-                      right: 6,
-                      top: 8,
-                      child: Container(
-                        padding: const EdgeInsets.all(5),
-                        decoration: const BoxDecoration(
-                          color: Colors.red,
-                          shape: BoxShape.circle,
+              return isSeller
+                  ? Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.shopping_cart_outlined),
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const CartPage(),
+                              ),
+                            );
+                          },
                         ),
-                        child: Text(
-                          '$count',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
+                        if (count > 0)
+                          Positioned(
+                            right: 6,
+                            top: 8,
+                            child: Container(
+                              padding: const EdgeInsets.all(5),
+                              decoration: const BoxDecoration(
+                                color: Colors.red,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Text(
+                                '$count',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                    ),
-                ],
-              );
+                      ],
+                    )
+                  : const SizedBox.shrink();
             },
           ),
         ],
@@ -249,6 +254,15 @@ class _ProductListPageState extends State<ProductListPage> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: ListTile(
+                          onTap: canManageProduct
+                              ? () {
+                                  // 🔹 Navegar a la pantalla de transferencia
+                                  Navigator.push(
+                                    context,
+                                    _slideTransition(TransferPage(product: p)),
+                                  );
+                                }
+                              : null,
                           leading: ClipRRect(
                             borderRadius: BorderRadius.circular(8),
                             child: p.imageUrl.isNotEmpty

@@ -45,11 +45,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     try {
       final user = await loginUser.call(event.email, event.password);
       if (user != null) {
-        // 🔹 Verificar si el usuario se guardó correctamente
-        final current = await getCurrentUser.call();
-        print(
-          '🟢 Usuario logueado: ${current?.username} - loggedIn: ${current?.isLoggedIn}',
-        );
         emit(AuthAuthenticated(user));
       } else {
         emit(AuthUnauthenticated());

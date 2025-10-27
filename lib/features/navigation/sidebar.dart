@@ -14,7 +14,7 @@ class Sidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isAdmin = currentUser.role == 'administrador';
-    //final isManager = currentUser.role == 'gerente';
+    final isManager = currentUser.role == 'gerente';
     final isSeller = currentUser.role == 'vendedor';
 
     return Drawer(
@@ -45,14 +45,20 @@ class Sidebar extends StatelessWidget {
               'Almacenes',
               () => onSelectPage('warehouses'),
             ),
-            ...[
-              _buildSectionTitle('Ventas'),
-              _buildItem(
-                Icons.receipt_long,
-                'Historial de ventas',
-                () => onSelectPage('sales_reports'),
-              ),
-            ],
+          ],
+          if (isAdmin || isManager) ...[
+            _buildSectionTitle('Ventas'),
+            _buildItem(
+              Icons.receipt_long,
+              'Historial de ventas',
+              () => onSelectPage('sales_reports'),
+            ),
+            _buildSectionTitle('Transferencias'),
+            _buildItem(
+              Icons.receipt_long,
+              'Historial de transferencias',
+              () => onSelectPage('transfers_reports'),
+            ),
           ],
           ...[
             _buildSectionTitle('Gestión'),
@@ -60,14 +66,6 @@ class Sidebar extends StatelessWidget {
               Icons.inventory,
               'Productos',
               () => onSelectPage('products'),
-            ),
-          ],
-          if (isSeller) ...[
-            _buildSectionTitle('Ventas'),
-            _buildItem(
-              Icons.shopping_cart,
-              'Registrar retiro',
-              () => onSelectPage('sales'),
             ),
           ],
 

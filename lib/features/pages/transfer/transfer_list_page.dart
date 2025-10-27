@@ -1,22 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:inventory_onffline_first/domain/entities/transfer_entity.dart';
 import 'package:inventory_onffline_first/domain/entities/user.dart';
 import 'package:inventory_onffline_first/domain/entities/store_entity.dart';
 import 'package:inventory_onffline_first/domain/entities/warehouse_entity.dart';
+import 'package:inventory_onffline_first/features/bloc/auth/auth_bloc.dart';
+import 'package:inventory_onffline_first/features/bloc/auth/auth_state.dart';
 import 'package:inventory_onffline_first/features/bloc/transfer/transfer_bloc.dart';
 import 'package:inventory_onffline_first/features/bloc/store/store_bloc.dart';
 import 'package:inventory_onffline_first/features/bloc/warehouse/warehouse_bloc.dart';
 
 class TransferListPage extends StatefulWidget {
-  final UserEntity currentUser;
-  const TransferListPage({super.key, required this.currentUser});
+  const TransferListPage({super.key});
 
   @override
   State<TransferListPage> createState() => _TransferListPageState();
 }
 
 class _TransferListPageState extends State<TransferListPage> {
+  UserEntity? currentUser;
   String selectedScope = 'global';
   int? selectedStoreId;
   int? selectedWarehouseId;
@@ -25,20 +26,23 @@ class _TransferListPageState extends State<TransferListPage> {
   void initState() {
     super.initState();
 
-    final role = widget.currentUser.role.toLowerCase();
-
-    if (role == 'administrador') {
-      context.read<StoreBloc>().add(LoadStores());
-      context.read<WarehouseBloc>().add(LoadWarehouses());
-      context.read<TransferBloc>().add(LoadTransfersEvent());
-    } else if (role == 'gerente') {
-      context.read<TransferBloc>().add(
-        LoadTransfersEvent(
-          storeId: widget.currentUser.storeId,
-          warehouseId: widget.currentUser.warehouseId,
-        ),
-      );
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final authState = context.read<AuthBloc>().state;
+      if (authState is AuthAuthenticated) {
+        currentUser = authState.user;
+        context.read<TransferBloc>().add(
+          LoadTransfersEvent(
+            storeId: currentUser?.storeId,
+            warehouseId: currentUser?.warehouseId,
+          ),
+        );
+      }
+      // 🔹 Si es admin, cargar tiendas y almacenes
+      if (currentUser?.role.toLowerCase() == 'administrador') {
+        context.read<StoreBloc>().add(LoadStores());
+        context.read<WarehouseBloc>().add(LoadWarehouses());
+      }
+    });
   }
 
   void _reloadTransfers() {
@@ -52,7 +56,9 @@ class _TransferListPageState extends State<TransferListPage> {
 
   @override
   Widget build(BuildContext context) {
-    final role = widget.currentUser.role.toLowerCase();
+    final authState = context.watch<AuthBloc>().state;
+    currentUser = authState is AuthAuthenticated ? authState.user : null;
+    final role = currentUser?.role.toLowerCase();
 
     return Scaffold(
       appBar: AppBar(title: const Text('Historial de Transferencias')),

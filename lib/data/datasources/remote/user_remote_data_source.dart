@@ -1,59 +1,45 @@
-import 'package:inventory_onffline_first/data/models/user_model.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:inventory_onffline_first/domain/entities/user.dart';
 
 class UserRemoteDataSource {
-  final SupabaseClient _client;
+  final SupabaseClient client;
+  static const String table = 'users';
 
-  UserRemoteDataSource(this._client);
+  UserRemoteDataSource(this.client);
 
-  /// Trae todos los usuarios
-  Future<List<UserModel>> fetchUsers() async {
-    final response = await _client.from('users').select();
-    return (response as List).map((data) {
-      return UserModel()
-        ..id =
-            data['id'] // id de Supabase
-        ..username = data['username']
-        ..email = data['email']
-        ..role = data['role'];
-    }).toList();
+  Future<List<UserEntity>> getUsers() async {
+    final response = await client.from(table).select();
+    if (response.isEmpty) return [];
+    return (response as List)
+        .map((e) => UserEntity.fromMap(e as Map<String, dynamic>))
+        .toList();
   }
 
-  /// Agrega un usuario
-  Future<void> addUser(UserModel user) async {
-    await _client.from('users').insert({
-      'username': user.username,
-      'email': user.email,
-      'role': user.role,
-    });
+  Future<void> addUser(UserEntity user) async {
+    await client.from(table).insert(user.toMap());
   }
 
-  /// Elimina un usuario
-  Future<void> deleteUser(String userId) async {
-    await _client.from('users').delete().eq('id', userId);
+  Future<void> updateUser(UserEntity user) async {
+    if (user.id == null) throw Exception('User ID is required for update');
+    await client.from(table).update(user.toMap()).eq('id', user.id!);
   }
 
-  /// Login remoto usando Supabase Auth
-  Future<UserModel?> login(String email, String password) async {
-    final response = await _client.auth.signInWithPassword(
-      email: email,
-      password: password,
-    );
-
-    final user = response.user;
-    if (user != null) {
-      return UserModel()
-        ..id = int.parse(user.id)
-        ..email = user.email ?? ''
-        ..username = user.email?.split('@').first ?? ''
-        ..role = 'user'; // opcional, podrías traer de una tabla roles
-    }
-
-    return null;
+  Future<void> deleteUser(String id) async {
+    await client.from(table).delete().eq('id', id);
   }
 
-  /// Logout remoto
-  Future<void> logout() async {
-    await _client.auth.signOut();
+  Future<UserEntity?> login(String email, String password) async {
+    final response = await client
+        .from(table)
+        .select()
+        .eq('email', email)
+        .eq('password', password)
+        .limit(1);
+    if (response.isEmpty) return null;
+    return UserEntity.fromMap(response.first);
+  }
+
+  Future<void> logout(String id) async {
+    await client.from(table).update({'is_logged_in': false}).eq('id', id);
   }
 }

@@ -1,3 +1,6 @@
+import 'package:inventory_onffline_first/data/models/user_model.dart';
+import 'package:isar/isar.dart';
+
 class UserEntity {
   final String? id; // Puede ser UUID o convertido desde el Id de Isar
   final String email;
@@ -49,9 +52,8 @@ class UserEntity {
     'username': username,
     'password': password,
     'role': role,
-    'storeId': storeId,
-    'warehouseId': warehouseId,
-    'isLoggedIn': isLoggedIn,
+    'store_id': storeId,
+    'warehouse_id': warehouseId,
   };
 
   /// Crea la entidad desde un mapa (para Supabase o Isar)
@@ -66,6 +68,17 @@ class UserEntity {
       warehouseId: map['warehouseId'],
       isLoggedIn: map['isLoggedIn'] ?? false,
     );
+  }
+
+  UserModel toModel() {
+    return UserModel()
+      ..username = username
+      ..email = email
+      ..role = role
+      ..storeId = storeId
+      ..warehouseId = warehouseId
+      ..isLoggedIn = isLoggedIn
+      ..password = password;
   }
 
   @override

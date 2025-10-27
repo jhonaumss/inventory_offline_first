@@ -1,8 +1,8 @@
-import 'package:inventory_onffline_first/data/datasources/local/user_local_datasource.dart';
-import 'package:inventory_onffline_first/data/datasources/remote/user_remote_data_source.dart';
 import 'package:inventory_onffline_first/data/models/user_model.dart';
 import 'package:inventory_onffline_first/domain/entities/user.dart';
-import '../../domain/repositories/user_repository.dart';
+import 'package:inventory_onffline_first/domain/repositories/user_repository.dart';
+import 'package:inventory_onffline_first/data/datasources/local/user_local_datasource.dart';
+import 'package:inventory_onffline_first/data/datasources/remote/user_remote_data_source.dart';
 
 class UserRepositoryImpl implements UserRepository {
   final UserLocalDataSource localDataSource;
@@ -13,80 +13,67 @@ class UserRepositoryImpl implements UserRepository {
     required this.remoteDataSource,
   });
 
-  /// Obtiene todos los usuarios. Si sync=true, primero sincroniza remoto → local
   @override
   Future<List<UserEntity>> getUsers({bool sync = false}) async {
-    // if (sync) {
-    //   final remoteUsers = await remoteDataSource.fetchUsers();
-    //   for (var user in remoteUsers) {
-    //     await localDataSource.saveUser(user);
-    //   }
-    // }
     final localUsers = await localDataSource.getAllUsers();
     return localUsers.map((e) => e.toEntity()).toList();
+    //if (!sync) return localUsers.map((e) => e.toEntity()).toList();
+
+    // try {
+    //   final remoteUsers = await remoteDataSource.getUsers();
+    //   // sincroniza local con remoto
+    //   await localDataSource.replaceAll(remoteUsers);
+    //   return remoteUsers;
+    // } catch (_) {
+    //   return localUsers.map((e) => e.toEntity()).toList();
+    // }
   }
 
-  /// Agrega usuario tanto local como remoto
   @override
   Future<void> addUser(UserEntity user) async {
-    final model = UserModel.fromEntity(user);
-    await localDataSource.saveUser(model);
-    //await remoteDataSource.addUser(model);
-  }
-
-  /// Elimina usuario tanto local como remoto
-  @override
-  Future<void> deleteUser(String userId) async {
-    await localDataSource.deleteUserByUserId(userId);
-    //await remoteDataSource.deleteUser(userId);
-  }
-
-  /// Login remoto → guardar local → retornar entidad
-  @override
-  Future<UserEntity?> login(String email, String password) async {
-    // final remoteUser = await remoteDataSource.login(email, password);
-    // if (remoteUser != null) {
-    //   await localDataSource.login(remoteUser); // guarda como usuario actual
-    //   return remoteUser.toEntity();
+    await localDataSource.saveUser(UserModel.fromEntity(user));
+    // try {
+    //   await remoteDataSource.addUser(user);
+    // } catch (_) {
+    //   // Guardar en cola de sincronización
     // }
-    // return null; //version
-    // 1️⃣ Intentar login local
-    // final localUser = await localDataSource.getUserByEmail(email);
-    // if (localUser != null && localUser.password == password) {
-    //   await localDataSource.login(localUser);
-    //   return localUser.toEntity(); // login exitoso offline
-    // }
-    final user = await localDataSource.login(email, password);
-    return user?.toEntity();
-
-    // 2️⃣ Si no existe local, intentar login remoto
-    // final remoteUser = await remoteDataSource.login(email, password);
-    // if (remoteUser != null) {
-    //   await localDataSource.saveUser(remoteUser); // guardar para offline
-    //   await localDataSource.login(remoteUser);
-    //   return remoteUser.toEntity();
-    // }
-    // 3️⃣ No encontrado
-    //return null;
   }
 
   @override
   Future<void> updateUser(UserEntity user) async {
-    final model = UserModel.fromEntity(user);
-    await localDataSource.saveUser(model);
+    await localDataSource.saveUser(UserModel.fromEntity(user));
+    // try {
+    //   await remoteDataSource.updateUser(user);
+    // } catch (_) {}
   }
 
-  /// Retorna el usuario actualmente logueado localmente
+  @override
+  Future<void> deleteUser(String id) async {
+    await localDataSource.deleteUserByUserId(id);
+    // try {
+    //   await remoteDataSource.deleteUser(id);
+    // } catch (_) {}
+  }
+
+  @override
+  Future<UserEntity?> login(String email, String password) async {
+    try {
+      final user = await localDataSource.login(email, password);
+      return user?.toEntity();
+    } catch (_) {
+      // final user = await remoteDataSource.login(email, password);
+      // if (user != null)
+      //   await localDataSource.saveUser(UserModel.fromEntity(user));
+      // return user;
+    }
+  }
+
   @override
   Future<UserEntity?> getCurrentUser() async {
     final user = await localDataSource.currentUser();
     return user?.toEntity();
   }
 
-  /// Logout: remoto + limpiar local
   @override
-  Future<void> logout() async {
-    //await remoteDataSource.logout();
-    await localDataSource.logout();
-  }
+  Future<void> logout() => localDataSource.logout();
 }
