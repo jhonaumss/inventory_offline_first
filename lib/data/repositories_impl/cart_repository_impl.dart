@@ -3,6 +3,7 @@ import 'package:inventory_onffline_first/domain/entities/cart_item_entity.dart';
 import 'package:inventory_onffline_first/domain/entities/checkout_summary_item_entity.dart';
 import 'package:inventory_onffline_first/domain/entities/product_entity.dart';
 import 'package:inventory_onffline_first/domain/repositories/cart_repository.dart';
+import 'package:inventory_onffline_first/features/pages/cart/cart_page.dart';
 
 class CartRepositoryImpl implements CartRepository {
   final CartLocalDataSource local;
@@ -27,6 +28,6 @@ class CartRepositoryImpl implements CartRepository {
   Future<double> getTotal() => local.getTotal();
 
   @override
-  Future<CheckoutSummary> checkout({required String authorId}) =>
-      local.checkout(authorId: authorId);
+  Future<CheckoutSummary> checkout({required String authorId, required CustomerInfo customerInfo}) =>
+      local.checkout(authorId: authorId, customerInfo:customerInfo);
 }

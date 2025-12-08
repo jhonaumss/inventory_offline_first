@@ -10,6 +10,10 @@ import 'package:inventory_onffline_first/features/bloc/user/user_bloc.dart';
 import 'package:inventory_onffline_first/features/bloc/warehouse/warehouse_bloc.dart';
 import 'package:inventory_onffline_first/domain/entities/store_entity.dart';
 import 'package:inventory_onffline_first/domain/entities/warehouse_entity.dart';
+import 'package:pdf/pdf.dart';
+
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
 
 class SaleListPage extends StatefulWidget {
   const SaleListPage({super.key});
@@ -23,7 +27,7 @@ class _SaleListPageState extends State<SaleListPage> {
   String selectedOrigin = 'global';
   int? selectedStoreId;
   int? selectedWarehouseId;
-
+  bool isGenerating = false;
 
   @override
   void initState() {
@@ -115,6 +119,213 @@ class _SaleListPageState extends State<SaleListPage> {
         .username;
   }
 
+  Future<void> _generatePdfReport() async {
+    setState(() => isGenerating = true);
+
+    try {
+      final saleState = context.read<SaleBloc>().state;
+      if (saleState is! SaleLoaded) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('No hay datos de ventas para generar el reporte.'),
+            ),
+          );
+        }
+        return;
+      }
+
+      final storeState = context.read<StoreBloc>().state;
+      final warehouseState = context.read<WarehouseBloc>().state;
+      final userState = context.read<UserBloc>().state;
+
+      final stores = storeState is StoreLoaded
+          ? storeState.stores
+          : <StoreEntity>[];
+      final warehouses = warehouseState is WarehouseLoaded
+          ? warehouseState.warehouses
+          : <WarehouseEntity>[];
+      final users = userState is UserLoaded ? userState.users : <UserEntity>[];
+
+      final sales = saleState.sales;
+
+      // Formatters
+      final currency = NumberFormat.currency(symbol: 'Bs ', decimalDigits: 2);
+      final dateFormatter = DateFormat('dd/MM/yyyy HH:mm');
+      final headerDateFormatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+
+      // Build PDF document
+      final pdf = pw.Document();
+
+      // Table headers
+      final headers = [
+        'ID',
+        'Producto',
+        'Cantidad',
+        'Precio unit.',
+        'Total',
+        'Vendedor',
+        'Ubicación',
+        'Origen',
+        'Fecha',
+        'CI/NIT',
+        'Cliente',
+      ];
+
+      // Table rows
+      final data = sales.map((sale) {
+        final sellerName = currentUser?.id == sale.authorId
+            ? 'Tu'
+            : _resolveUserName(sale.authorId, users);
+        final isStore = sale.storeId != null;
+        final locationName = isStore
+            ? _resolveStoreName(sale.storeId, stores)
+            : _resolveWarehouseName(sale.warehouseId, warehouses);
+        final origin = isStore ? 'Tienda' : 'Almacén';
+
+        return [
+          sale.id?.toString() ?? '',
+          sale.productName ?? '',
+          sale.quantity?.toString() ?? sale.quantity.toString(),
+          (sale.price != null) ? currency.format(sale.price) : '',
+          (sale.total != null)
+              ? currency.format(sale.total)
+              : currency.format(0),
+          sellerName,
+          locationName,
+          origin,
+          dateFormatter.format(sale.createdAt),
+          sale.customerId ?? '',
+          sale.customerName ?? '',
+        ];
+      }).toList();
+
+      // Calculate totals
+      final totalAmount = sales.fold<double>(
+        0.0,
+        (acc, s) => acc + (s.total ?? 0.0),
+      );
+      final totalCount = sales.fold<int>(
+        0,
+        (acc, s) => acc + (s.quantity ?? 0),
+      );
+
+      // Add pages to PDF
+      pdf.addPage(
+        pw.MultiPage(
+          pageFormat: PdfPageFormat.a4,
+          margin: const pw.EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+          build: (context) {
+            return [
+              pw.Row(
+                mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                children: [
+                  pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    children: [
+                      pw.Text(
+                        'Reporte de Ventas',
+                        style: pw.TextStyle(
+                          fontSize: 18,
+                          fontWeight: pw.FontWeight.bold,
+                        ),
+                      ),
+                      pw.SizedBox(height: 6),
+                      pw.Text('Generado por: ${currentUser?.username ?? '-'}'),
+                    ],
+                  ),
+                  pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.end,
+                    children: [
+                      pw.Text(headerDateFormatter.format(DateTime.now())),
+                      pw.SizedBox(height: 6),
+                      pw.Text('Total ventas: ${currency.format(totalAmount)}'),
+                    ],
+                  ),
+                ],
+              ),
+              pw.SizedBox(height: 12),
+              pw.Divider(),
+              pw.SizedBox(height: 8),
+              // Table
+              pw.TableHelper.fromTextArray(
+                headers: headers,
+                data: data,
+                headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+                headerDecoration: const pw.BoxDecoration(
+                  color: PdfColors.grey300,
+                ),
+                cellAlignment: pw.Alignment.centerLeft,
+                columnWidths: {
+                  0: const pw.FixedColumnWidth(28), // ID
+                  1: const pw.FlexColumnWidth(3), // product
+                  2: const pw.FixedColumnWidth(42), // qty
+                  3: const pw.FixedColumnWidth(60), // unit price
+                  4: const pw.FixedColumnWidth(60), // total
+                  5: const pw.FlexColumnWidth(2),
+                  6: const pw.FlexColumnWidth(2),
+                  7: const pw.FixedColumnWidth(50),
+                  8: const pw.FixedColumnWidth(70),
+                  8: const pw.FixedColumnWidth(30),
+                  8: const pw.FixedColumnWidth(40),
+                },
+                cellStyle: const pw.TextStyle(fontSize: 9),
+                cellHeight: 20,
+                oddRowDecoration: const pw.BoxDecoration(
+                  color: PdfColors.grey50,
+                ),
+              ),
+              pw.SizedBox(height: 12),
+              pw.Divider(),
+              pw.SizedBox(height: 8),
+              pw.Row(
+                mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                children: [
+                  pw.Text(
+                    'Número de registros: $totalCount',
+                    style: pw.TextStyle(fontSize: 10),
+                  ),
+                  pw.Text(
+                    'Total: ${currency.format(totalAmount)}',
+                    style: pw.TextStyle(
+                      fontSize: 12,
+                      fontWeight: pw.FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ];
+          },
+        ),
+      );
+
+      // Save document to bytes and share using printing
+      final bytes = await pdf.save();
+      final timestamp = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
+      final filename = 'reporte_ventas_$timestamp.pdf';
+
+      // Use Printing.sharePdf to show platform share sheet
+      await Printing.sharePdf(bytes: bytes, filename: filename);
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Reporte PDF generado y compartido: $filename'),
+          ),
+        );
+      }
+    } catch (e, st) {
+      debugPrint('Error generating PDF report: $e\n$st');
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error al generar el PDF: $e')));
+      }
+    } finally {
+      if (mounted) setState(() => isGenerating = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final authState = context.watch<AuthBloc>().state;
@@ -160,10 +371,10 @@ class _SaleListPageState extends State<SaleListPage> {
                                 value: 'store',
                                 child: Text('Tienda'),
                               ),
-                              DropdownMenuItem(
-                                value: 'warehouse',
-                                child: Text('Almacén'),
-                              ),
+                              // DropdownMenuItem(
+                              //   value: 'warehouse',
+                              //   child: Text('Almacén'),
+                              // ),
                             ],
                             onChanged: (value) {
                               setState(() {
@@ -181,7 +392,7 @@ class _SaleListPageState extends State<SaleListPage> {
                                 labelText: 'Selecciona una tienda',
                                 border: OutlineInputBorder(),
                               ),
-                              value: selectedStoreId,
+                              initialValue: selectedStoreId,
                               items: stores
                                   .map(
                                     (store) => DropdownMenuItem<int>(
@@ -292,6 +503,22 @@ class _SaleListPageState extends State<SaleListPage> {
             ),
           ),
         ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: isGenerating ? null : _generatePdfReport,
+        label: isGenerating
+            ? const Text('Generando...')
+            : const Text('Generar PDF'),
+        icon: isGenerating
+            ? const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.white,
+                ),
+              )
+            : const Icon(Icons.picture_as_pdf),
       ),
     );
   }

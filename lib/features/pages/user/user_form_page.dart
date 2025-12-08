@@ -33,6 +33,7 @@ class _UserFormPageState extends State<UserFormPage> {
     emailCtrl = TextEditingController(text: widget.user?.email ?? '');
     passwordCtrl = TextEditingController();
     selectedRole = widget.user?.role ?? 'vendedor';
+    locationType = 'store';
 
     // Si el usuario tiene tienda o almacén asignado, detectar el tipo
     if (widget.user?.storeId != null) {
@@ -144,7 +145,7 @@ class _UserFormPageState extends State<UserFormPage> {
                         onChanged: (value) {
                           setState(() {
                             selectedRole = value;
-                            locationType = null;
+                            locationType = 'store';
                             selectedLocationId = null;
                           });
                         },
@@ -156,31 +157,31 @@ class _UserFormPageState extends State<UserFormPage> {
                       // 🔹 Mostrar selección de tipo de ubicación solo si gerente o vendedor
                       if (selectedRole == 'gerente' ||
                           selectedRole == 'vendedor') ...[
-                        DropdownButtonFormField<String>(
-                          decoration: const InputDecoration(
-                            labelText: 'Tipo de ubicación',
-                            border: OutlineInputBorder(),
-                          ),
-                          initialValue: locationType,
-                          items: const [
-                            DropdownMenuItem(
-                              value: 'store',
-                              child: Text('Tienda'),
-                            ),
-                            DropdownMenuItem(
-                              value: 'warehouse',
-                              child: Text('Almacén'),
-                            ),
-                          ],
-                          onChanged: (value) {
-                            setState(() {
-                              locationType = value;
-                              selectedLocationId = null;
-                            });
-                          },
-                          validator: (v) =>
-                              v == null ? 'Seleccione tipo de ubicación' : null,
-                        ),
+                        // DropdownButtonFormField<String>(
+                        //   decoration: const InputDecoration(
+                        //     labelText: 'Tipo de ubicación',
+                        //     border: OutlineInputBorder(),
+                        //   ),
+                        //   initialValue: locationType,
+                        //   items: const [
+                        //     DropdownMenuItem(
+                        //       value: 'store',
+                        //       child: Text('Tienda'),
+                        //     ),
+                        //     DropdownMenuItem(
+                        //       value: 'warehouse',
+                        //       child: Text('Almacén'),
+                        //     ),
+                        //   ],
+                        //   onChanged: (value) {
+                        //     setState(() {
+                        //       locationType = value;
+                        //       selectedLocationId = null;
+                        //     });
+                        //   },
+                        //   validator: (v) =>
+                        //       v == null ? 'Seleccione tipo de ubicación' : null,
+                        // ),
                         const SizedBox(height: 12),
 
                         if (locationType == 'store')

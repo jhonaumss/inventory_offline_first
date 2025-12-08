@@ -9,6 +9,7 @@ import 'package:inventory_onffline_first/domain/usecases/cart/update_cart_quanti
 import 'package:inventory_onffline_first/domain/usecases/cart/remove_from_cart.dart';
 import 'package:inventory_onffline_first/domain/usecases/cart/get_cart_total.dart';
 import 'package:inventory_onffline_first/domain/usecases/cart/checkout_cart.dart';
+import 'package:inventory_onffline_first/features/pages/cart/cart_page.dart';
 
 part 'cart_event.dart';
 part 'cart_state.dart';
@@ -95,7 +96,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   ) async {
     emit(CartLoading());
     try {
-      final sales = await checkoutCart.call(event.authorId);
+      final sales = await checkoutCart.call(event.authorId, event.customerInfo);
       emit(CartCheckoutSuccess(sales));
     } catch (e) {
       emit(CartError(e.toString()));

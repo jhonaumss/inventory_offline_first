@@ -14,8 +14,11 @@ class SaleModel {
   late double total;
   late DateTime createdAt;
   late String authorId;
+  late String customerId;
+  late String customerName;
   int? storeId;
   int? warehouseId;
+
 
   SaleEntity toEntity() => SaleEntity(
         id: id,
@@ -23,11 +26,13 @@ class SaleModel {
         productName: productName,
         price: price,
         quantity: quantity,
-        total: total,
+        total:  total,
         createdAt: createdAt,
         authorId: authorId,
         storeId: storeId,
         warehouseId: warehouseId,
+        customerId: customerId,
+        customerName: customerName,
       );
 
   static SaleModel fromEntity(SaleEntity entity) {
@@ -40,7 +45,9 @@ class SaleModel {
       ..createdAt = entity.createdAt
       ..authorId = entity.authorId
       ..storeId = entity.storeId
-      ..warehouseId = entity.warehouseId;
+      ..warehouseId = entity.warehouseId
+      ..customerId = entity.customerId ?? ''
+      ..customerName = entity.customerName ?? '';
     if (entity.id != null) model.id = entity.id!;
     return model;
   }

@@ -5,6 +5,7 @@ import 'package:inventory_onffline_first/domain/entities/checkout_summary_item_e
 import 'package:inventory_onffline_first/domain/entities/product_entity.dart';
 import 'package:inventory_onffline_first/domain/entities/sale_entity.dart';
 import 'package:inventory_onffline_first/domain/repositories/product_repository.dart';
+import 'package:inventory_onffline_first/features/pages/cart/cart_page.dart';
 
 class CartLocalDataSource {
   final IsarService isarService;
@@ -124,7 +125,10 @@ class CartLocalDataSource {
   //     createdAt: DateTime.now(),
   //   );
   // }
-  Future<CheckoutSummary> checkout({required String authorId}) async {
+  Future<CheckoutSummary> checkout({
+    required String authorId,
+    required CustomerInfo customerInfo,
+  }) async {
     if (_cart.isEmpty) throw Exception('El carrito está vacío');
 
     final products = await productRepository.getProducts();
@@ -159,6 +163,8 @@ class CartLocalDataSource {
           authorId: authorId,
           storeId: product.storeId,
           warehouseId: product.warehouseId,
+          customerId: customerInfo.ciNIT,
+          customerName: customerInfo.fullName,
         );
 
         final saleRepo = SaleLocalDataSource(isarService);
@@ -177,6 +183,7 @@ class CartLocalDataSource {
       items: soldItems,
       total: total,
       createdAt: DateTime.now(),
+      customerInfo: customerInfo,
     );
   }
 }

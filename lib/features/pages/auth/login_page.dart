@@ -63,9 +63,30 @@ class _LoginPageState extends State<LoginPage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      'Decor Inventory',
-                      style: Theme.of(context).textTheme.headlineMedium,
+                    Container(
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: Color.fromARGB(255, 109, 130, 236),
+                          width: 1.0,
+                        ),
+                        borderRadius: BorderRadius.circular(8.0),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Text(
+                            'G3Soft\nSport Inventory',
+                            style: Theme.of(context).textTheme.headlineMedium,
+                            textAlign: TextAlign.left,
+                          ),
+                          Icon(
+                            Icons.sports_soccer,
+                            size: 100,
+                            color: const Color.fromARGB(255, 109, 130, 236),
+                          ),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 32),
                     TextFormField(

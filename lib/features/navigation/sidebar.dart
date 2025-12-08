@@ -39,11 +39,11 @@ class Sidebar extends StatelessWidget {
             _buildSectionTitle('Administración'),
             _buildItem(Icons.people, 'Usuarios', () => onSelectPage('users')),
             _buildItem(Icons.store, 'Tiendas', () => onSelectPage('stores')),
-            _buildItem(
-              Icons.warehouse,
-              'Almacenes',
-              () => onSelectPage('warehouses'),
-            ),
+            // _buildItem(
+            //   Icons.warehouse,
+            //   'Almacenes',
+            //   () => onSelectPage('warehouses'),
+            // ),
           ],
           if (isAdmin || isManager) ...[
             _buildSectionTitle('Ventas'),
@@ -52,12 +52,12 @@ class Sidebar extends StatelessWidget {
               'Historial de ventas',
               () => onSelectPage('sales_reports'),
             ),
-            _buildSectionTitle('Transferencias'),
-            _buildItem(
-              Icons.receipt_long,
-              'Historial de transferencias',
-              () => onSelectPage('transfers_reports'),
-            ),
+            // _buildSectionTitle('Transferencias'),
+            // _buildItem(
+            //   Icons.receipt_long,
+            //   'Historial de transferencias',
+            //   () => onSelectPage('transfers_reports'),
+            // ),
           ],
           ...[
             _buildSectionTitle('Gestión'),

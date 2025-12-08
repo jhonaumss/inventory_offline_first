@@ -17,55 +17,28 @@ class UserRepositoryImpl implements UserRepository {
   Future<List<UserEntity>> getUsers({bool sync = false}) async {
     final localUsers = await localDataSource.getAllUsers();
     return localUsers.map((e) => e.toEntity()).toList();
-    //if (!sync) return localUsers.map((e) => e.toEntity()).toList();
-
-    // try {
-    //   final remoteUsers = await remoteDataSource.getUsers();
-    //   // sincroniza local con remoto
-    //   await localDataSource.replaceAll(remoteUsers);
-    //   return remoteUsers;
-    // } catch (_) {
-    //   return localUsers.map((e) => e.toEntity()).toList();
-    // }
+    
   }
 
   @override
   Future<void> addUser(UserEntity user) async {
     await localDataSource.saveUser(UserModel.fromEntity(user));
-    // try {
-    //   await remoteDataSource.addUser(user);
-    // } catch (_) {
-    //   // Guardar en cola de sincronización
-    // }
   }
 
   @override
   Future<void> updateUser(UserEntity user) async {
     await localDataSource.saveUser(UserModel.fromEntity(user));
-    // try {
-    //   await remoteDataSource.updateUser(user);
-    // } catch (_) {}
   }
 
   @override
   Future<void> deleteUser(String id) async {
     await localDataSource.deleteUserByUserId(id);
-    // try {
-    //   await remoteDataSource.deleteUser(id);
-    // } catch (_) {}
   }
 
   @override
   Future<UserEntity?> login(String email, String password) async {
-    try {
-      final user = await localDataSource.login(email, password);
-      return user?.toEntity();
-    } catch (_) {
-      // final user = await remoteDataSource.login(email, password);
-      // if (user != null)
-      //   await localDataSource.saveUser(UserModel.fromEntity(user));
-      // return user;
-    }
+    final user = await localDataSource.login(email, password);
+    return user?.toEntity();
   }
 
   @override

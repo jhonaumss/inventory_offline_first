@@ -25,7 +25,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
   late TextEditingController priceCtrl;
   late TextEditingController imageCtrl;
 
-  String? locationType; // “store” o “warehouse”
+  String? locationType = 'store'; // “store” o “warehouse”
   int? selectedLocationId;
 
   @override
@@ -37,6 +37,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
     qtyCtrl = TextEditingController(text: p?.quantity.toString() ?? '');
     priceCtrl = TextEditingController(text: p?.price.toString() ?? '');
     imageCtrl = TextEditingController(text: p?.imageUrl ?? '');
+    locationType = 'store';
 
     // inicializa tipo de ubicación
     if (p?.storeId != null) {
@@ -57,7 +58,9 @@ class _ProductFormPageState extends State<ProductFormPage> {
     final isEditing = widget.product != null;
 
     return Scaffold(
-      appBar: AppBar(title: Text(isEditing ? 'Editar producto' : 'Nuevo producto')),
+      appBar: AppBar(
+        title: Text(isEditing ? 'Editar producto' : 'Nuevo producto'),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Form(
@@ -68,24 +71,28 @@ class _ProductFormPageState extends State<ProductFormPage> {
               TextFormField(
                 controller: nameCtrl,
                 decoration: const InputDecoration(labelText: 'Nombre'),
-                validator: (v) => v == null || v.isEmpty ? 'Campo obligatorio' : null,
+                validator: (v) =>
+                    v == null || v.isEmpty ? 'Campo obligatorio' : null,
               ),
               TextFormField(
                 controller: categoryCtrl,
                 decoration: const InputDecoration(labelText: 'Categoría'),
-                validator: (v) => v == null || v.isEmpty ? 'Campo obligatorio' : null,
+                validator: (v) =>
+                    v == null || v.isEmpty ? 'Campo obligatorio' : null,
               ),
               TextFormField(
                 controller: qtyCtrl,
                 decoration: const InputDecoration(labelText: 'Cantidad'),
                 keyboardType: TextInputType.number,
-                validator: (v) => v == null || v.isEmpty ? 'Campo obligatorio' : null,
+                validator: (v) =>
+                    v == null || v.isEmpty ? 'Campo obligatorio' : null,
               ),
               TextFormField(
                 controller: priceCtrl,
                 decoration: const InputDecoration(labelText: 'Precio'),
                 keyboardType: TextInputType.number,
-                validator: (v) => v == null || v.isEmpty ? 'Campo obligatorio' : null,
+                validator: (v) =>
+                    v == null || v.isEmpty ? 'Campo obligatorio' : null,
               ),
               const SizedBox(height: 16),
               TextFormField(
@@ -100,45 +107,43 @@ class _ProductFormPageState extends State<ProductFormPage> {
               if (imageCtrl.text.isNotEmpty)
                 ClipRRect(
                   borderRadius: BorderRadius.circular(8),
-                  child: 
-                  imageCtrl.text.isNotEmpty
-                                ? CachedNetworkImage(
-                                    imageUrl: imageCtrl.text,
-                                    placeholder: (_, __) =>
-                                        const CircularProgressIndicator(),
-                                    errorWidget: (_, __, ___) =>
-                                        const Icon(Icons.image_not_supported),
-                                    width: double.infinity,
-                                    height: 180,
-                                    fit: BoxFit.cover,
-                                  )
-                                : const Icon(Icons.image_not_supported, size: 40),
+                  child: imageCtrl.text.isNotEmpty
+                      ? CachedNetworkImage(
+                          imageUrl: imageCtrl.text,
+                          placeholder: (_, __) =>
+                              const CircularProgressIndicator(),
+                          errorWidget: (_, __, ___) =>
+                              const Icon(Icons.image_not_supported),
+                          width: double.infinity,
+                          height: 180,
+                          fit: BoxFit.cover,
+                        )
+                      : const Icon(Icons.image_not_supported, size: 40),
                 ),
               const SizedBox(height: 24),
-              const Text(
-                'Ubicación del producto',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-              ),
-              const SizedBox(height: 8),
+              // const Text(
+              //   'Ubicación del producto',
+              //   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+              // ),
+              // const SizedBox(height: 8),
 
               // Elegir tipo de ubicación
-              DropdownButtonFormField<String>(
-                value: locationType,
-                decoration: const InputDecoration(labelText: 'Tipo de ubicación'),
-                items: const [
-                  DropdownMenuItem(value: 'store', child: Text('Tienda')),
-                  DropdownMenuItem(value: 'warehouse', child: Text('Almacén')),
-                ],
-                onChanged: (value) {
-                  setState(() {
-                    locationType = value;
-                    selectedLocationId = null;
-                  });
-                },
-                validator: (v) => v == null ? 'Selecciona una opción' : null,
-              ),
-
-              const SizedBox(height: 12),
+              // DropdownButtonFormField<String>(
+              //   initialValue: locationType,
+              //   decoration: const InputDecoration(labelText: 'Tipo de ubicación'),
+              //   items: const [
+              //     DropdownMenuItem(value: 'store', child: Text('Tienda')),
+              //     DropdownMenuItem(value: 'warehouse', child: Text('Almacén')),
+              //   ],
+              //   onChanged: (value) {
+              //     setState(() {
+              //       locationType = value;
+              //       selectedLocationId = null;
+              //     });
+              //   },
+              //   validator: (v) => v == null ? 'Selecciona una opción' : null,
+              // ),
+              // const SizedBox(height: 12),
 
               // Dropdown dinámico de tiendas o almacenes
               if (locationType == 'store')
@@ -148,8 +153,10 @@ class _ProductFormPageState extends State<ProductFormPage> {
                       return const Center(child: CircularProgressIndicator());
                     } else if (state is StoreLoaded) {
                       return DropdownButtonFormField<int>(
-                        value: selectedLocationId,
-                        decoration: const InputDecoration(labelText: 'Selecciona tienda'),
+                        initialValue: selectedLocationId,
+                        decoration: const InputDecoration(
+                          labelText: 'Selecciona tienda',
+                        ),
                         items: state.stores
                             .map(
                               (StoreEntity store) => DropdownMenuItem<int>(
@@ -158,8 +165,11 @@ class _ProductFormPageState extends State<ProductFormPage> {
                               ),
                             )
                             .toList(),
-                        onChanged: (v) => setState(() => selectedLocationId = v),
-                        validator: (v) => v == null ? 'Selecciona una tienda' : null,
+                        onChanged: isEditing
+                            ? null
+                            : (v) => setState(() => selectedLocationId = v),
+                        validator: (v) =>
+                            v == null ? 'Selecciona una tienda' : null,
                       );
                     } else {
                       return const Text('No se pudieron cargar las tiendas.');
@@ -175,7 +185,9 @@ class _ProductFormPageState extends State<ProductFormPage> {
                     } else if (state is WarehouseLoaded) {
                       return DropdownButtonFormField<int>(
                         value: selectedLocationId,
-                        decoration: const InputDecoration(labelText: 'Selecciona almacén'),
+                        decoration: const InputDecoration(
+                          labelText: 'Selecciona almacén',
+                        ),
                         items: state.warehouses
                             .map(
                               (WarehouseEntity w) => DropdownMenuItem<int>(
@@ -184,8 +196,10 @@ class _ProductFormPageState extends State<ProductFormPage> {
                               ),
                             )
                             .toList(),
-                        onChanged: (v) => setState(() => selectedLocationId = v),
-                        validator: (v) => v == null ? 'Selecciona un almacén' : null,
+                        onChanged: (v) =>
+                            setState(() => selectedLocationId = v),
+                        validator: (v) =>
+                            v == null ? 'Selecciona un almacén' : null,
                       );
                     } else {
                       return const Text('No se pudieron cargar los almacenes.');
@@ -206,11 +220,17 @@ class _ProductFormPageState extends State<ProductFormPage> {
                       quantity: int.parse(qtyCtrl.text),
                       price: double.parse(priceCtrl.text),
                       imageUrl: imageCtrl.text,
-                      storeId: locationType == 'store' ? selectedLocationId : null,
-                      warehouseId: locationType == 'warehouse' ? selectedLocationId : null,
+                      storeId: locationType == 'store'
+                          ? selectedLocationId
+                          : null,
+                      warehouseId: locationType == 'warehouse'
+                          ? selectedLocationId
+                          : null,
                     );
 
-                    context.read<ProductBloc>().add(AddProductEvent(newProduct));
+                    context.read<ProductBloc>().add(
+                      AddProductEvent(newProduct),
+                    );
                     Navigator.pop(context);
                   }
                 },

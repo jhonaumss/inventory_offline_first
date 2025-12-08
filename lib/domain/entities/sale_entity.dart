@@ -11,6 +11,8 @@ class SaleEntity extends Equatable {
   final String authorId;
   final int? storeId;
   final int? warehouseId;
+  final String? customerId;
+  final String? customerName;
 
   const SaleEntity({
     this.id,
@@ -21,11 +23,13 @@ class SaleEntity extends Equatable {
     required this.total,
     required this.createdAt,
     required this.authorId,
+    required this.customerId,
+    required this.customerName,
     this.storeId,
     this.warehouseId,
   });
 
   @override
   List<Object?> get props =>
-      [id, productId, productName, price, quantity, total, createdAt, authorId];
+      [id, productId, productName, price, quantity, total, createdAt, authorId, customerId, customerName];
 }

@@ -33,7 +33,8 @@ class RemoveCartItemEvent extends CartEvent {
 
 class CheckoutCartEvent extends CartEvent {
   final String authorId;
-  const CheckoutCartEvent(this.authorId);
+  final CustomerInfo customerInfo;
+  const CheckoutCartEvent(this.authorId, this.customerInfo);
   @override
   List<Object?> get props => [authorId];
 }

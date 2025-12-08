@@ -194,7 +194,7 @@ class DecorInventoryApp extends StatelessWidget {
 
     final createSale = CreateSale(dependencies.saleRepository);
     final getSales = GetSales(dependencies.saleRepository);
-    
+
     final getCartItems = GetCartItems(dependencies.cartRepository);
     final addToCart = AddToCart(dependencies.cartRepository);
     final updateCartQuantity = UpdateCartQuantity(dependencies.cartRepository);
@@ -260,10 +260,7 @@ class DecorInventoryApp extends StatelessWidget {
             ),
           ),
           BlocProvider(
-            create: (_) => SaleBloc(
-              createSale: createSale,
-              getSales: getSales,
-            ),
+            create: (_) => SaleBloc(createSale: createSale, getSales: getSales),
           ),
           BlocProvider(
             create: (_) => CartBloc(
@@ -277,7 +274,7 @@ class DecorInventoryApp extends StatelessWidget {
           ),
         ],
         child: MaterialApp(
-          title: 'Decor Inventory',
+          title: 'Sport Inventory',
           theme: ThemeData(
             colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
             useMaterial3: true,
